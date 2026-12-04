@@ -1,0 +1,13 @@
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Never commit secrets, keys, or raw credential material
+*.key
+*.pem
+secrets*
+credentials*
+*CREDENTIALS*
