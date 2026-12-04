@@ -29,21 +29,46 @@ behaviour and confirming the alert fired.
 
 ---
 
-## Proof it works
+## Screenshots & Evidence
 
-All custom detections firing, filtered live in the Wazuh dashboard by
-`rule.groups:soc` — SSH brute-force correlation, new-user, FIM, and Windows
-`net.exe` recon, across both the Linux and Windows agents:
+Captured live from the Wazuh dashboard (`https://192.168.236.128`). Raw,
+copy-pasted alert text is in
+[`evidence/sample-alerts.md`](evidence/sample-alerts.md); full-size images and
+captions in [`evidence/screenshots/`](evidence/screenshots/).
 
-![Custom detections firing in the Wazuh dashboard](evidence/screenshots/03-custom-detections-firing.png)
+### 1. Custom detections firing (`rule.groups:soc`)
 
-Drill-down on the brute-force correlation alert (rule 100102) showing the
-source IP, the raw sshd log line, and the MITRE ATT&CK mapping:
+The custom rules triggering across **both** the Linux (`agent1`) and Windows
+(`endpoint1`) agents — SSH brute force (100100/100101), post-compromise login
+(100102), new user (100110), file-integrity on `/etc/passwd` (100120), encoded
+PowerShell (100200), and `net.exe` account discovery (100202). Each alert
+carries its rule ID, severity level, and host.
 
-![Brute-force correlation alert detail](evidence/screenshots/04-bruteforce-correlation-detail.png)
+![Wazuh Events view filtered to the custom SOC rules, showing Lab: detections firing on agent1 and endpoint1](evidence/screenshots/03-custom-detections-firing.png)
 
-More captures (Overview, Threat Hunting / MITRE dashboard) in
-[`evidence/screenshots/`](evidence/screenshots/).
+### 2. Alert drill-down — SSH brute-force correlation (rule 100102)
+
+Full document detail for the highest-fidelity detection: a successful login from
+an IP that had just brute-forced SSH. Shows the attacker **source IP**, the raw
+`sshd` log line, `rule.level 13`, and the **MITRE ATT&CK mapping** (`T1078`
+Valid Accounts, `T1110` Brute Force) with its tactics.
+
+![Wazuh document-details panel for rule 100102 showing source IP, raw sshd log, and MITRE ATT&CK fields](evidence/screenshots/04-bruteforce-correlation-detail.png)
+
+### 3. Threat Hunting dashboard
+
+Fleet-wide view: ~1,800 events, alert-level evolution over time, the **Top 10
+MITRE ATT&CK techniques** observed (Valid Accounts, SSH, Password Guessing, …),
+and alert volume per agent.
+
+![Wazuh Threat Hunting dashboard with alert timeline and Top 10 MITRE ATT&CK donut chart](evidence/screenshots/02-threat-hunting-mitre.png)
+
+### 4. Overview — fleet health
+
+Agent summary (**3 active, 0 disconnected**) and the 24-hour alert severity
+breakdown (Critical / High / Medium / Low).
+
+![Wazuh Overview page showing 3 active agents and alert severity counts](evidence/screenshots/01-dashboard-overview.png)
 
 ---
 
