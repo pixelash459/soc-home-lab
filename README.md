@@ -29,6 +29,24 @@ behaviour and confirming the alert fired.
 
 ---
 
+## Proof it works
+
+All custom detections firing, filtered live in the Wazuh dashboard by
+`rule.groups:soc` — SSH brute-force correlation, new-user, FIM, and Windows
+`net.exe` recon, across both the Linux and Windows agents:
+
+![Custom detections firing in the Wazuh dashboard](evidence/screenshots/03-custom-detections-firing.png)
+
+Drill-down on the brute-force correlation alert (rule 100102) showing the
+source IP, the raw sshd log line, and the MITRE ATT&CK mapping:
+
+![Brute-force correlation alert detail](evidence/screenshots/04-bruteforce-correlation-detail.png)
+
+More captures (Overview, Threat Hunting / MITRE dashboard) in
+[`evidence/screenshots/`](evidence/screenshots/).
+
+---
+
 ## Architecture
 
 ```mermaid

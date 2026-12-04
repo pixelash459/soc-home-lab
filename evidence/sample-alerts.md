@@ -86,6 +86,27 @@ Rule: 100202 (level 10) -> 'Lab: Account/group discovery via net.exe on endpoint
   ParentImage:    C:\Program Files (x86)\ossec-agent\wazuh-agent.exe
 ```
 
-> Screenshots: add Wazuh dashboard captures of these alerts here
-> (`evidence/screenshots/`) before sharing — a visual of the alert
-> timeline reads far better to a hiring manager than raw log text.
+---
+
+## Dashboard Screenshots
+
+Captured live from the Wazuh dashboard. See [`screenshots/`](screenshots/)
+for the full set and captions.
+
+**All custom detections firing** (`rule.groups:soc` → 14 hits across `agent1`
+and `endpoint1`):
+
+![Custom detections firing](screenshots/03-custom-detections-firing.png)
+
+**Brute-force correlation alert (100102) detail** — source IP, raw sshd log,
+and MITRE mapping (T1078, T1110):
+
+![Brute-force correlation detail](screenshots/04-bruteforce-correlation-detail.png)
+
+**Threat Hunting dashboard** — Top 10 MITRE ATT&CK techniques and alerts per agent:
+
+![Threat Hunting dashboard](screenshots/02-threat-hunting-mitre.png)
+
+**Overview** — 3 active agents and 24h alert severity breakdown:
+
+![Overview](screenshots/01-dashboard-overview.png)
