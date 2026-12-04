@@ -127,9 +127,11 @@ pushed to the manager at `/var/ossec/etc/rules/lab_rules.xml`.
   (LSASS) is critical.
 
 See [`evidence/sample-alerts.md`](evidence/sample-alerts.md) for the alerts
-these rules produced against simulated attacks (6 of 9 validated live; the
-remaining 3 require an interactive endpoint trigger or a destructive action and
-are documented rather than run).
+these rules produced against simulated attacks (**7 of 9 validated live**). Of
+the two not fired: 100121 (auth-file *delete*) is destructive and left authored;
+100201 (LSASS access) could not be triggered because **LSA Protection (RunAsPPL)
+is enabled on the endpoint** and blocks user-mode read handles to `lsass` — a
+positive hardening finding, documented in the evidence file.
 
 ---
 

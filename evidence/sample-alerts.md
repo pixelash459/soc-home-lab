@@ -15,9 +15,20 @@ origin.
 | 100110 | New Linux user account created | 1 | ✅ validated |
 | 100120 | Critical auth file modified (`/etc/passwd` etc.) | 6 | ✅ validated |
 | 100121 | Critical auth file deleted | 0 | authored (trigger is destructive — not run) |
-| 100200 | Encoded PowerShell (`-enc`) execution | 0 | authored (pending endpoint trigger) |
-| 100201 | LSASS access — credential dumping | 0 | authored (pending endpoint trigger) |
-| 100202 | Account/group discovery via `net.exe` | 4 | ✅ validated |
+| 100200 | Encoded PowerShell (`-enc`) execution | 1 | ✅ validated |
+| 100201 | LSASS access — credential dumping | 0 | authored (blocked by LSA Protection — see note) |
+| 100202 | Account/group discovery via `net.exe` | 8 | ✅ validated |
+
+**7 of 9 rules validated with live alerts.** The two not fired:
+- **100121** (auth-file *delete*): trigger is destructive (`rm /etc/passwd`), so it is left
+  authored rather than run.
+- **100201** (LSASS access): triggering it on the Windows endpoint returned
+  `OpenProcess ... Win32Error=5 (access denied)` **even from an elevated session with
+  `SeDebugPrivilege` enabled** — because **LSA Protection (RunAsPPL) is enabled** on the
+  endpoint, which blocks user-mode read handles to `lsass`. That's a *positive* security
+  finding: the host is hardened against credential dumping. (The rule remains valid and
+  would fire on a Sysmon EID 10 event if ProcessAccess logging were added to the Sysmon
+  config and PPL were bypassed by a kernel-level technique.)
 
 ---
 
