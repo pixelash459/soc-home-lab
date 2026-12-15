@@ -8,25 +8,27 @@ these map to work in this repo.
 
 > **SOC Home Lab — Wazuh SIEM & Detection Engineering** · _Wazuh, Sysmon,
 > MITRE ATT&CK, Ubuntu, Windows 11, pfSense, VMware_
-> [github.com/<you>/soc-home-lab](#)
+> [github.com/pixelash459/soc-home-lab](https://github.com/pixelash459/soc-home-lab)
 
 ## Bullets (strongest first)
 
-- Built a Wazuh SIEM/XDR home lab monitoring **4 Linux and Windows endpoints**
+- Wrote [six lab incident reports](reports/) covering SSH failures and session review, Linux account and file changes, and Windows process activity. Linked each assessment to Wazuh evidence and documented gaps.
+
+- Built a Wazuh SIEM/XDR home lab monitoring **3 Linux and Windows endpoints**
   across a segmented pfSense/VMware network, ingesting SSH (journald), Windows
   **Sysmon**, File Integrity Monitoring, and CIS configuration-assessment
   telemetry.
 
 - Authored **9 custom detection rules as version-controlled code**, each mapped
   to **MITRE ATT&CK** (T1110, T1078, T1136, T1098, T1059.001, T1003.001,
-  T1087), covering SSH brute force, post-compromise login, account creation,
+  T1087), covering SSH brute force, subsequent login, account creation,
   auth-file tampering, encoded PowerShell, LSASS credential access, and account
   discovery.
 
 - Engineered a **multi-stage correlation rule** that escalates to a critical
   alert only when a *successful* SSH login arrives from a source IP that just
-  produced 6+ failed logins — cutting single-event noise while catching the
-  "brute force that worked."
+  produced 6+ failed logins. The alert links the failure burst to the
+  accepted session for review.
 
 - **Validated detections end-to-end** by simulating attacks (SSH brute force,
   Linux user creation, `/etc/passwd` modification, `net.exe` recon) and
@@ -44,6 +46,4 @@ these map to work in this repo.
 
 ## LinkedIn / cover-letter one-liner
 
-> I built a Wazuh-based SOC lab and wrote MITRE ATT&CK-mapped detection rules
-> as code, then proved each one by simulating the attack it's meant to catch —
-> from SSH brute-force correlation to Sysmon-based Windows recon detection.
+> I wrote nine Wazuh detection rules, validated seven with live lab alerts and published [six incident reports](https://github.com/pixelash459/soc-home-lab/tree/main/reports).

@@ -1,18 +1,27 @@
 # SOC Home Lab — Wazuh SIEM, Detection Engineering & Attack Validation
 
-A self-built Security Operations Center lab on a segmented virtual network:
-a Wazuh SIEM/XDR manager collecting telemetry from Linux and Windows 11
-endpoints, **9 custom detection rules written as version-controlled code and
-mapped to MITRE ATT&CK**, each validated by simulating the real attacker
-behaviour and confirming the alert fired.
+I built a Wazuh lab with three monitored endpoints and wrote nine custom rules mapped to MITRE ATT&CK. Seven rules generated live alerts. The [six incident reports](reports/) connect those alerts to the evidence behind each decision.
 
 **Stack:** Wazuh 4.14 · Ubuntu 24.04 · Windows 11 Pro · Sysmon (SwiftOnSecurity) · pfSense · VMware · MITRE ATT&CK
 
 ---
 
+## Incident reports
+
+Six retrospective incident reports cover seven Wazuh rules that fired during controlled exercises on 4 December 2026. The reports count separate triage questions. IR-01 and IR-02 follow the same SSH activity, and IR-03 and IR-04 examine related account and file changes.
+
+| Report | Review | Host | Wazuh rules |
+| --- | --- | --- | --- |
+| [IR-01](reports/01-ssh-failures.md) | Repeated SSH failures from the VMware host | `agent1` | 100100 / 100101 |
+| [IR-02](reports/02-ssh-success.md) | Successful SSH login after repeated failures | `agent1` | 100102 |
+| [IR-03](reports/03-account-creation.md) | A new interactive Linux account | `agent1` | 100110 |
+| [IR-04](reports/04-passwd-change.md) | File integrity change to /etc/passwd | `agent1` | 100120 |
+| [IR-05](reports/05-account-discovery.md) | Account discovery launched by the Wazuh agent | `endpoint1` | 100202 |
+| [IR-06](reports/06-encoded-powershell.md) | Encoded PowerShell followed by a discovery alert | `endpoint1` | 100200 |
+
 ## Highlights
 
-- **End-to-end SIEM pipeline** across 4 monitored agents — log collection
+- **End-to-end SIEM pipeline** across 3 monitored agents — log collection
   (journald, Windows EventChannel), File Integrity Monitoring, Security
   Configuration Assessment (CIS benchmarks), and Sysmon process telemetry.
 - **Detection-as-code:** 9 custom rules covering credential access, persistence,
@@ -38,11 +47,7 @@ captions in [`evidence/screenshots/`](evidence/screenshots/).
 
 ### 1. Custom detections firing (`rule.groups:soc`)
 
-The custom rules triggering across **both** the Linux (`agent1`) and Windows
-(`endpoint1`) agents — SSH brute force (100100/100101), post-compromise login
-(100102), new user (100110), file-integrity on `/etc/passwd` (100120), encoded
-PowerShell (100200), and `net.exe` account discovery (100202). Each alert
-carries its rule ID, severity level, and host.
+The dashboard lists 19 hits. The visible rows show encoded PowerShell, account discovery and Linux file changes. The [alert excerpts](evidence/sample-alerts.md) also cover SSH and account creation.
 
 ![Wazuh Events view filtered to the custom SOC rules, showing Lab: detections firing on agent1 and endpoint1](evidence/screenshots/03-custom-detections-firing.png)
 
@@ -151,12 +156,7 @@ pushed to the manager at `/var/ossec/etc/rules/lab_rules.xml`.
 - **Tuned severity** (levels 10–14): recon is noisy/low, credential dumping
   (LSASS) is critical.
 
-See [`evidence/sample-alerts.md`](evidence/sample-alerts.md) for the alerts
-these rules produced against simulated attacks (**7 of 9 validated live**). Of
-the two not fired: 100121 (auth-file *delete*) is destructive and left authored;
-100201 (LSASS access) could not be triggered because **LSA Protection (RunAsPPL)
-is enabled on the endpoint** and blocks user-mode read handles to `lsass` — a
-positive hardening finding, documented in the evidence file.
+[Alert excerpts](evidence/sample-alerts.md) document **7 of 9 rules validated live**. File deletion was left untested to protect the guest. The LSASS access test returned access denied. The retained record does not establish which control denied access.
 
 ---
 
@@ -197,12 +197,13 @@ These are the parts that turned "follow a tutorial" into real operations work:
 soc-home-lab/
 ├── README.md                  ← this file
 ├── RESUME.md                  ← ready-to-paste resume bullets
+├── reports/                   ← six retrospective incident reports
 ├── detections/
 │   ├── lab_rules.xml          ← the 9 custom detection rules
 │   └── agent.conf             ← shared config: Windows Sysmon channel
 └── evidence/
-    └── sample-alerts.md       ← alerts fired during attack validation
-        └── screenshots/       ← (add Wazuh dashboard captures here)
+    ├── sample-alerts.md       ← alerts fired during attack validation
+    └── screenshots/           ← four dashboard captures
 ```
 
 ---
@@ -218,9 +219,7 @@ provisioning · SQLite / log troubleshooting · Bash
 
 ## Roadmap
 
-- Trigger and capture the remaining Windows detections (encoded PowerShell,
-  LSASS access) from the endpoint.
-- Add Wazuh dashboard screenshots to `evidence/screenshots/`.
+- Retain the full Sysmon event alongside future PowerShell alerts.
 - Convert rules to **Sigma** and auto-generate the Wazuh XML (portable
   detection-as-code).
 - Add a threat-hunting write-up and an incident-response runbook.

@@ -1,8 +1,8 @@
 # Validation Evidence — Alerts Fired
 
-Each custom rule was validated by simulating the corresponding attacker
-behaviour against a monitored endpoint and confirming the alert fired on the
-Wazuh manager (`/var/ossec/logs/alerts/alerts.log`). Samples below are
+Seven of nine custom rules produced alerts in the lab. The [six incident reports](../reports/) explain how the findings relate. Counts are rule matches, not distinct incidents.
+
+Samples below are
 copied from the live manager and lightly trimmed for readability. Lab IPs are
 private (RFC1918); `192.168.236.1` is the VMware host used as the attacker
 origin.
@@ -16,28 +16,18 @@ origin.
 | 100120 | Critical auth file modified (`/etc/passwd` etc.) | 6 | ✅ validated |
 | 100121 | Critical auth file deleted | 0 | authored (trigger is destructive — not run) |
 | 100200 | Encoded PowerShell (`-enc`) execution | 1 | ✅ validated |
-| 100201 | LSASS access — credential dumping | 0 | authored (blocked by LSA Protection — see note) |
+| 100201 | LSASS access — credential dumping | 0 | access denied, cause unconfirmed |
 | 100202 | Account/group discovery via `net.exe` | 8 | ✅ validated |
 
-**7 of 9 rules validated with live alerts.** The two not fired:
-- **100121** (auth-file *delete*): trigger is destructive (`rm /etc/passwd`), so it is left
-  authored rather than run.
-- **100201** (LSASS access): triggering it on the Windows endpoint returned
-  `OpenProcess ... Win32Error=5 (access denied)` **even from an elevated session with
-  `SeDebugPrivilege` enabled** — because **LSA Protection (RunAsPPL) is enabled** on the
-  endpoint, which blocks user-mode read handles to `lsass`. That's a *positive* security
-  finding: the host is hardened against credential dumping. (The rule remains valid and
-  would fire on a Sysmon EID 10 event if ProcessAccess logging were added to the Sysmon
-  config and PPL were bypassed by a kernel-level technique.)
+Rule 100121 was not tested because deleting an authentication file could disrupt the guest. The 100201 test returned access denied (Win32 error 5). No matching alert was recorded. That result alone cannot identify the protection responsible.
 
 ---
 
+<a id="alert-100101"></a>
+
 ## 100101 / 100102 — SSH brute force then successful login (T1110 → T1078)
 
-The correlation chain worked as designed: ≥10 failed passwords from one source
-within 3 minutes fired 100101, and the subsequent *successful* login from that
-same source escalated to 100102 (level 13) — a high-fidelity "the brute force
-worked" signal.
+The excerpts show repeated failures and a successful login from the same source. Rule 100102 references 100100 in the XML. The 100101 alert below shows the higher threshold was also reached. The records do not show how the password was obtained.
 
 ```
 ** Alert 1796363078.1330187: mail  - lab,soc,authentication_failures,attack,
@@ -55,6 +45,8 @@ User: agent1
 Dec 04 05:47:59 agent1 sshd[11487]: Accepted password for agent1 from 192.168.236.1 port 54810 ssh2
 ```
 
+<a id="alert-100110"></a>
+
 ## 100110 — New user account created (T1136)
 
 ```
@@ -65,10 +57,12 @@ User: labtest
 Dec 04 05:47:59 agent1 useradd[11564]: new user: name=labtest, UID=1001, GID=1001, home=/home/labtest, shell=/bin/bash
 ```
 
+<a id="alert-100120"></a>
+
 ## 100120 — Critical auth file modified / FIM (T1098)
 
-File Integrity Monitoring caught the change to `/etc/passwd`, reporting the
-changed attributes and before/after hashes.
+File Integrity Monitoring caught the change to `/etc/passwd`, listing the
+changed attributes. The excerpt omits the hash values.
 
 ```
 ** Alert 1796363308.1348858: mail  - lab,soc,syscheck,attack,
@@ -78,10 +72,12 @@ File '/etc/passwd' modified
 Changed attributes: size,inode,mtime,md5,sha1,sha256
 ```
 
+<a id="alert-100202"></a>
+
 ## 100202 — Account/group discovery via net.exe (T1087/T1069)
 
 Full Sysmon process-creation context — image, command line, hashes, and the
-full parent-process chain — surfaced in the alert.
+immediate parent — surfaced in the alert.
 
 ```
 ** Alert 1796371484.3889004: - lab,soc,windows,sysmon,attack,
@@ -104,7 +100,7 @@ Rule: 100202 (level 10) -> 'Lab: Account/group discovery via net.exe on endpoint
 Captured live from the Wazuh dashboard. See [`screenshots/`](screenshots/)
 for the full set and captions.
 
-**All custom detections firing** (`rule.groups:soc` → 14 hits across `agent1`
+**All custom detections firing** (`rule.groups:soc` → 19 hits across `agent1`
 and `endpoint1`):
 
 ![Custom detections firing](screenshots/03-custom-detections-firing.png)
