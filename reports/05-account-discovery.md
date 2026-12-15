@@ -17,9 +17,22 @@ At 08:04:44, manager alert `1796371484.3889004` preserved a Sysmon process creat
 
 The command lists accounts. The specific sample does not demonstrate group enumeration or any account modification. The parent and security context are stronger evidence of agent activity than the executable name alone.
 
+## Follow-up on 15 December 2026
+
+I compared the Sysmon record with the Windows 11 CIS policy shipped in Wazuh 4.14.11, the version listed for endpoint1. Two checks use the observed command to inspect local account names.
+
+| Policy check | CIS control | What the check evaluates |
+| --- | --- | --- |
+| [26011](https://github.com/wazuh/wazuh/blob/8305693956b88042917970c8d22b1277d41865cf/ruleset/sca/windows/cis_win11_enterprise.yml#L307-L325) | 2.3.1.4 | Whether the built-in administrator account has been renamed |
+| [26012](https://github.com/wazuh/wazuh/blob/8305693956b88042917970c8d22b1277d41865cf/ruleset/sca/windows/cis_win11_enterprise.yml#L327-L344) | 2.3.1.5 | Whether the built-in guest account has been renamed |
+
+This provides a plausible explanation for the agent-launched process. The saved Sysmon record lacks a scan identifier, and the retained evidence does not include a matching policy execution log for that timestamp. The account in the event is the child process security context. No separate parent-user field appears in the excerpt.
+
 ## Tuning decision
 
-The validation table records eight hits. Only one retained event includes the parent chain. I would verify the agent task schedule and compare the binary hash with a trusted baseline before narrowing the alert. Keep interactive or unfamiliar parent processes visible. The later hit near [encoded PowerShell](06-encoded-powershell.md) has no documented parent in the screenshot.
+Of eight rule 100202 hits, one retained excerpt includes the agent parent and SYSTEM context. Seven lack sufficient process context here. The [later alert near PowerShell](06-encoded-powershell.md) cannot be attributed to an interactive user from timing alone.
+
+I kept the alert active. To classify future hits, compare the process record with the endpoint's SCA history and retain the corresponding scan timestamp, policy ID and user context. Record confirmed routine checks, interactive activity and unresolved events separately. There is no measured before-and-after reduction.
 
 ## Evidence
 
